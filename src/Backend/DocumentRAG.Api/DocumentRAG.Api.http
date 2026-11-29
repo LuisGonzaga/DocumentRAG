@@ -1,0 +1,11 @@
+@DocumentRAG.Api_HostAddress = http://localhost:5217
+
+GET {{DocumentRAG.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{DocumentRAG.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

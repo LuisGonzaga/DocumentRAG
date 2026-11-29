@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Backend/">
+    <Project Path="src/Backend/DocumentRAG.Api/DocumentRAG.Api.csproj" />
+    <Project Path="src/Backend/DocumentRAG.Application/DocumentRAG.Application.csproj" />
+    <Project Path="src/Backend/DocumentRAG.Domain/DocumentRAG.Domain.csproj" />
+    <Project Path="src/Backend/DocumentRAG.Infrastructure/DocumentRAG.Infrastructure.csproj" />
+    <Project Path="src/Backend/DocumentRAG.Worker/DocumentRAG.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DocumentRAG.IntegrationTests/DocumentRAG.IntegrationTests.csproj" />
+    <Project Path="tests/DocumentRAG.UnitTests/DocumentRAG.UnitTests.csproj" />
+  </Folder>
+</Solution>

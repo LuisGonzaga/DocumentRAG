@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-DocumentRAG.Worker-eeabd140-082c-4146-b6fa-59cedc0cfc7f</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocumentRAG.Application\DocumentRAG.Application.csproj" />
+    <ProjectReference Include="..\DocumentRAG.Infrastructure\DocumentRAG.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
