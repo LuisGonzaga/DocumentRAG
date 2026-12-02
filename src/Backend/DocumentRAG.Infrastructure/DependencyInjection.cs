@@ -1,6 +1,7 @@
 using System.Reflection;
 using DocumentRAG.Application.Abstractions;
 using DocumentRAG.Infrastructure.Persistence;
+using DocumentRAG.Infrastructure.Processing;
 using DocumentRAG.Infrastructure.Storage;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +34,10 @@ public static class DependencyInjection
             }));
 
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+
+        services.AddScoped<IDocumentTextExtractor, BasicDocumentTextExtractor>();
+        services.AddScoped<ITextChunker, SlidingWindowTextChunker>();
+        services.AddScoped<IEmbeddingGenerator, DeterministicEmbeddingGenerator>();
 
         services.AddMassTransit(bus =>
         {
