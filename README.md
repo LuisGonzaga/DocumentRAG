@@ -38,7 +38,7 @@ flowchart LR
 
 ## Getting Started (Local Infrastructure)
 
-- **File storage (local dev):** Both `DocumentRAG.Api` and `DocumentRAG.Worker` use `LocalFileStorageService` with a shared `Storage:LocalPath` (e.g., `.data/storage`) on the local machine so uploaded files remain accessible to the background worker.
+- **File storage (local dev):** Both `DocumentRAG.Api` and `DocumentRAG.Worker` use `LocalFileStorageService` with a shared `Storage:LocalPath` ("LocalPath": "C:\\Users\\Luis Gonzaga\\source\\repos\\DocumentRAG\\.data\\storage") on the local machine so uploaded files remain accessible to the background worker.
 
 ### Prerequisites
 
