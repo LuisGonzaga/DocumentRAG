@@ -38,6 +38,8 @@ flowchart LR
 
 ## Getting Started (Local Infrastructure)
 
+- **File storage (local dev):** Both `DocumentRAG.Api` and `DocumentRAG.Worker` use `LocalFileStorageService` with a shared `Storage:LocalPath` (e.g., `.data/storage`) on the local machine so uploaded files remain accessible to the background worker.
+
 ### Prerequisites
 
 * [Docker Desktop](https://www.docker.com/products/docker-desktop/)
