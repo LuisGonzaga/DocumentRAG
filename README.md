@@ -44,4 +44,4 @@ flowchart LR
 
 * [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 * [.NET 11 SDK](https://dotnet.microsoft.com/)
-* [Node.js 22+](https://nodejs.org/) & Angular CLI 22
+* [Node.js 22+](https://nodejs.org/) & [Angular CLI 22](https://www.npmjs.com/package/@angular/cli)
