@@ -4,6 +4,7 @@ using DocumentRAG.Domain.Entities;
 using DocumentRAG.Infrastructure.Persistence;
 using MassTransit;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DocumentRAG.Api.Controllers;
 
@@ -97,5 +98,25 @@ public sealed class DocumentsController(
             document.Status,
             document.CreatedAtUtc
         });
+    }
+    [HttpGet]
+    public async Task<IActionResult> GetAllAsync(CancellationToken cancellationToken)
+    {
+        var documents = await dbContext.Documents
+            .AsNoTracking()
+            .OrderByDescending(d => d.CreatedAtUtc)
+            .Select(d => new
+            {
+                d.Id,
+                d.FileName,
+                d.ContentType,
+                d.FileSizeBytes,
+                d.Status,
+                d.CreatedAtUtc,
+                ChunkCount = dbContext.DocumentChunks.Count(c => c.DocumentId == d.Id)
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(documents);
     }
 }
