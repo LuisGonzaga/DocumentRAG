@@ -38,8 +38,10 @@ flowchart LR
 
 ## Getting Started (Local Infrastructure)
 
+- **File storage (local dev):** Both `DocumentRAG.Api` and `DocumentRAG.Worker` use `LocalFileStorageService` with a shared `Storage:LocalPath` ("LocalPath": "C:\\Users\\Luis Gonzaga\\source\\repos\\DocumentRAG\\.data\\storage") on the local machine so uploaded files remain accessible to the background worker.
+
 ### Prerequisites
 
 * [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 * [.NET 11 SDK](https://dotnet.microsoft.com/)
-* [Node.js 22+](https://nodejs.org/) & Angular CLI 22
+* [Node.js 22+](https://nodejs.org/) & [Angular CLI 22](https://www.npmjs.com/package/@angular/cli)
