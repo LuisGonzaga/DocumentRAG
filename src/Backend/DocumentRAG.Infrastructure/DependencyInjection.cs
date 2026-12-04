@@ -1,5 +1,5 @@
-using System.Reflection;
 using DocumentRAG.Application.Abstractions;
+using DocumentRAG.Infrastructure.Embeddings;
 using DocumentRAG.Infrastructure.Persistence;
 using DocumentRAG.Infrastructure.Processing;
 using DocumentRAG.Infrastructure.Storage;
@@ -7,6 +7,7 @@ using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Npgsql;
 
 namespace DocumentRAG.Infrastructure;
@@ -35,9 +36,22 @@ public static class DependencyInjection
 
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
 
-        services.AddScoped<IDocumentTextExtractor, BasicDocumentTextExtractor>();
+        services.AddScoped<IDocumentTextExtractor, DocumentTextExtractor>();
         services.AddScoped<ITextChunker, SlidingWindowTextChunker>();
-        services.AddScoped<IEmbeddingGenerator, DeterministicEmbeddingGenerator>();
+
+        services.Configure<EmbeddingsOptions>(
+            configuration.GetSection(EmbeddingsOptions.SectionName));
+
+        services.AddOptions<EmbeddingsOptions>()
+            .Validate(o => o.Dimensions > 0, "Embeddings:Dimensions must be greater than zero.")
+            .ValidateOnStart();
+
+        services.AddHttpClient<IEmbeddingGenerator, OllamaEmbeddingGenerator>((sp, client) =>
+        {
+            var opts = sp.GetRequiredService<IOptions<EmbeddingsOptions>>().Value;
+            client.BaseAddress = new Uri(opts.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
+        });
 
         services.AddMassTransit(bus =>
         {

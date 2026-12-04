@@ -6,35 +6,32 @@ namespace DocumentRAG.Infrastructure.Processing;
 
 public sealed class DeterministicEmbeddingGenerator : IEmbeddingGenerator
 {
-    public const int Dimensions = 768;
+    public int Dimensions => 768;
 
     public Task<float[]> GenerateEmbeddingAsync(string text, CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-
         var vector = new float[Dimensions];
-        var seedInput = Encoding.UTF8.GetBytes(text);
-        var hash = SHA256.HashData(seedInput);
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(text));
 
-        double normSq = 0;
         for (var i = 0; i < Dimensions; i++)
         {
-            var block = SHA256.HashData([.. hash, .. BitConverter.GetBytes(i)]);
-            var raw = BitConverter.ToUInt32(block, 0);
-            var val = (raw / (double)uint.MaxValue) * 2.0 - 1.0;
-            vector[i] = (float)val;
-            normSq += val * val;
-        }
-
-        var norm = Math.Sqrt(normSq);
-        if (norm > 0)
-        {
-            for (var i = 0; i < Dimensions; i++)
-            {
-                vector[i] = (float)(vector[i] / norm);
-            }
+            var b = hash[i % hash.Length];
+            vector[i] = (b / 127.5f) - 1.0f;
         }
 
         return Task.FromResult(vector);
+    }
+
+    public async Task<IReadOnlyList<float[]>> GenerateEmbeddingsAsync(
+        IReadOnlyList<string> texts,
+        CancellationToken cancellationToken = default)
+    {
+        var results = new List<float[]>(texts.Count);
+        foreach (var text in texts)
+        {
+            results.Add(await GenerateEmbeddingAsync(text, cancellationToken));
+        }
+
+        return results;
     }
 }

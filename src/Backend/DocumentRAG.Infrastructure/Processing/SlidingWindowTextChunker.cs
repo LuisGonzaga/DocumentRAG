@@ -25,7 +25,6 @@ public sealed class SlidingWindowTextChunker : ITextChunker
         }
 
         var chunks = new List<string>();
-        var step = chunkSize - overlap;
         var start = 0;
 
         while (start < normalized.Length)
@@ -53,11 +52,8 @@ public sealed class SlidingWindowTextChunker : ITextChunker
                 break;
             }
 
-            start = Math.Max(start + 1, end - overlap);
-            if (start + step <= end && end - start < step)
-            {
-                start = Math.Max(start + 1, normalized.Length - chunkSize);
-            }
+            var nextStart = end - overlap;
+            start = nextStart > start ? nextStart : end;
         }
 
         return chunks;

@@ -66,7 +66,10 @@ public sealed class DocumentUploadedEventConsumer(
                 var pieces = textChunker.ChunkText(section.Text);
                 foreach (var piece in pieces)
                 {
-                    chunkDrafts.Add((section.PageNumber, globalChunkIndex++, piece));
+                    if (!string.IsNullOrWhiteSpace(piece))
+                    {
+                        chunkDrafts.Add((section.PageNumber, globalChunkIndex++, piece));
+                    }
                 }
             }
 
