@@ -45,3 +45,8 @@ flowchart LR
 * [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 * [.NET 11 SDK](https://dotnet.microsoft.com/)
 * [Node.js 22+](https://nodejs.org/) & [Angular CLI 22](https://www.npmjs.com/package/@angular/cli)
+
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
