@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Backend\DocumentRAG.Domain\DocumentRAG.Domain.csproj" />
     <ProjectReference Include="..\..\src\Backend\DocumentRAG.Application\DocumentRAG.Application.csproj" />
+    <ProjectReference Include="..\..\src\Backend\DocumentRAG.Infrastructure\DocumentRAG.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
