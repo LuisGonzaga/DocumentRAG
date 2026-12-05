@@ -1,0 +1,30 @@
+<section class="upload-card">
+  <h2>Upload Document</h2>
+
+  <div class="upload-controls">
+    <label class="file-picker">
+      <input
+        type="file"
+        (change)="onFileSelected($event)"
+        [disabled]="uploading()"
+      />
+      <span>{{ selectedFile()?.name ?? 'Choose a document...' }}</span>
+    </label>
+
+    <button
+      type="button"
+      class="upload-btn"
+      (click)="upload()"
+      [disabled]="!selectedFile() || uploading()"
+    >
+      {{ uploading() ? 'Uploading...' : 'Upload & Ingest' }}
+    </button>
+  </div>
+
+  @if (message()) {
+    <p class="status-msg">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="error-msg">{{ error() }}</p>
+  }
+</section>

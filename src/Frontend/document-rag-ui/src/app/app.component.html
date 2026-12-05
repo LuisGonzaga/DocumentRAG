@@ -1,0 +1,19 @@
+<main class="app-shell">
+  <header class="app-header">
+    <div>
+      <h1>DocumentRAG</h1>
+      <p class="subtitle">Document ingestion &amp; semantic vector search</p>
+    </div>
+  </header>
+
+  <div class="workspace-grid">
+    <aside class="sidebar-stack">
+      <app-document-upload (uploaded)="onDocumentUploaded()" />
+      <app-document-list />
+    </aside>
+
+    <section class="search-panel">
+      <app-semantic-search />
+    </section>
+  </div>
+</main>

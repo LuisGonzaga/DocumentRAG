@@ -1,0 +1,57 @@
+<section class="doc-list-card">
+  <div class="header-row">
+    <h2>Documents</h2>
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="refresh()"
+      [disabled]="loading()"
+    >
+      {{ loading() ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="error-msg">{{ error() }}</p>
+  }
+
+  @if (loading() && documents().length === 0) {
+    <p class="muted-msg">Loading documents...</p>
+  } @else if (documents().length === 0) {
+    <p class="muted-msg">No documents uploaded yet.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Status</th>
+            <th>Chunks</th>
+            <th>Size (KB)</th>
+            <th>Uploaded (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (doc of documents(); track doc.id) {
+            <tr>
+              <td class="file-name" [title]="doc.fileName">
+                {{ doc.fileName }}
+                @if (doc.errorMessage) {
+                  <div class="row-error">{{ doc.errorMessage }}</div>
+                }
+              </td>
+              <td>
+                <span class="badge" [attr.data-status]="doc.status">
+                  {{ doc.status }}
+                </span>
+              </td>
+              <td>{{ doc.chunkCount }}</td>
+              <td>{{ doc.fileSizeBytes / 1024 | number: '1.0-1' }}</td>
+              <td>{{ doc.createdAtUtc | date: 'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
