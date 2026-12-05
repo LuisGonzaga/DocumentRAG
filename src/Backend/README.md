@@ -69,6 +69,11 @@ Configure connection strings and service settings in `appsettings.Development.js
 
 ## Running the Backend
 
+**Start Docker**
+
+![Docker Up](images/docker-up.png)
+
+
 Run commands from the repository root (`C:\Users\Luis Gonzaga\source\repos\DocumentRAG`):
 
 1. **Apply EF Core migrations:**
@@ -85,6 +90,7 @@ dotnet ef database update `
 dotnet run --project .\src\Backend\DocumentRAG.Api\DocumentRAG.Api.csproj
 
 ```
+![Start the API](images/api.png)
 
 
 3. **Start the Worker (in a separate terminal):**
@@ -92,7 +98,7 @@ dotnet run --project .\src\Backend\DocumentRAG.Api\DocumentRAG.Api.csproj
 dotnet run --project .\src\Backend\DocumentRAG.Worker\DocumentRAG.Worker.csproj
 
 ```
-
+![Start the Worker](images/worker.png)
 
 
 ## Testing
