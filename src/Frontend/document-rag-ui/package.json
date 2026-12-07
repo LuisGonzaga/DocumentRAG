@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:document-rag-ui": "node dist/document-rag-ui/server/server.mjs"
+    "serve:ssr:document-rag-ui": "node dist/document-rag-ui/server/server.mjs",
+    "test:browser": "vitest"
   },
   "private": true,
   "packageManager": "npm@11.20.0",
@@ -16,7 +17,6 @@
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
-    "@angular/platform-browser": "^22.3.0",
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@angular/ssr": "^22.3.0",
@@ -25,11 +25,16 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^3.0.1",
+    "@analogjs/vitest-angular": "^3.0.1",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@angular/platform-browser": "^22.3.2",
+    "@testing-library/dom": "^10.4.2",
     "@types/express": "^5.0.1",
     "@types/node": "^26.6.11",
+    "@vitest/browser-playwright": "^5.1.2",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.0",

@@ -49,6 +49,7 @@ bld/
 
 ## Node / Angular
 node_modules/
+.vitest/
 dist/
 out-tsc/
 .angular/cache/
