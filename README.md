@@ -40,6 +40,12 @@ flowchart LR
 
 - **File storage (local dev):** Both `DocumentRAG.Api` and `DocumentRAG.Worker` use `LocalFileStorageService` with a shared `Storage:LocalPath` ("LocalPath": "C:\\Users\\[username]\\source\\repos\\DocumentRAG\\.data\\storage") on the local machine so uploaded files remain accessible to the background worker.
 
+## Backend
+[DocumentRAG.Back](src\Backend\README.md)
+
+## Frontend
+[DocumentRAG.UI](src\Frontend\README.md)
+
 ### Prerequisites
 
 * [Docker Desktop](https://www.docker.com/products/docker-desktop/)
