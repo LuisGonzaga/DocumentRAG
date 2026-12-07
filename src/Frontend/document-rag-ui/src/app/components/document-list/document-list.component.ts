@@ -4,6 +4,17 @@ import { finalize } from 'rxjs';
 import { DocumentItem } from '../../models/document-rag.models';
 import { DocumentRagApiService } from '../../services/document-rag-api.service';
 
+export type DocumentStatusCode = number | string | null | undefined;
+
+const DOCUMENT_STATUS_LABELS: Record<number, string> = {
+  0: 'Uploaded',
+  1: 'Extracting',
+  2: 'Chunking',
+  3: 'Embedding',
+  4: 'Indexed',
+  5: 'Failed',
+};
+
 @Component({
   selector: 'app-document-list',
   standalone: true,
@@ -41,5 +52,22 @@ export class DocumentListComponent implements OnInit {
           this.error.set(err?.error?.message ?? 'Failed to load documents.');
         },
       });
+  }
+
+  protected getStatusLabel(status: DocumentStatusCode): string {
+    if (typeof status === 'number') {
+      return DOCUMENT_STATUS_LABELS[status] ?? 'Unknown';
+    }
+
+    if (typeof status === 'string' && status.trim().length > 0) {
+      const trimmed = status.trim();
+      const numeric = Number(trimmed);
+      if (!Number.isNaN(numeric)) {
+        return DOCUMENT_STATUS_LABELS[numeric] ?? 'Unknown';
+      }
+      return trimmed;
+    }
+
+    return 'Unknown';
   }
 }

@@ -1,13 +1,22 @@
 import { Component, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+// import { DecimalPipe } from '@angular/common';
 import { finalize } from 'rxjs';
 import { SearchResultChunk } from '../../models/document-rag.models';
 import { DocumentRagApiService } from '../../services/document-rag-api.service';
 
+export type DocumentStatusCode = number | string | null | undefined;
+
+const STATUS_LABELS: Record<number, string> = {
+  0: 'Pending ingestion',
+  1: 'Processing chunks',
+  2: 'Indexed & ready',
+  3: 'Failed',
+};
+
 @Component({
   selector: 'app-semantic-search',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [],
   templateUrl: './semantic-search.component.html',
   styleUrl: './semantic-search.component.scss',
 })
@@ -55,5 +64,36 @@ export class SemanticSearchComponent {
           this.error.set(err?.error?.message ?? 'Search request failed.');
         },
       });
+  }
+  protected describeDistance(distance: number | null | undefined): string {
+    if (distance === null || distance === undefined || Number.isNaN(distance)) {
+      return 'Distance unavailable';
+    }
+
+    if (distance <= 0.25) {
+      return `${distance.toFixed(4)} (High match)`;
+    }
+
+    if (distance <= 0.5) {
+      return `${distance.toFixed(4)} (Moderate match)`;
+    }
+
+    return `${distance.toFixed(4)} (Low match)`;
+  }
+
+  protected getStatusLabel(status: DocumentStatusCode): string {
+    if (typeof status === 'number') {
+      return STATUS_LABELS[status] ?? `Status (${status})`;
+    }
+
+    if (typeof status === 'string' && status.trim().length > 0) {
+      const numeric = Number(status);
+      if (!Number.isNaN(numeric)) {
+        return STATUS_LABELS[numeric] ?? `Status (${numeric})`;
+      }
+      return status;
+    }
+
+    return 'Unknown status';
   }
 }

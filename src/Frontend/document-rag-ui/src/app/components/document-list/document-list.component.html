@@ -42,7 +42,7 @@
               </td>
               <td>
                 <span class="badge" [attr.data-status]="doc.status">
-                  {{ doc.status }}
+                  {{ getStatusLabel(doc.status) }}
                 </span>
               </td>
               <td>{{ doc.chunkCount }}</td>

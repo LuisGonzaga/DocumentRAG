@@ -42,22 +42,22 @@
   }
 
   @if (results().length > 0) {
-    <div class="results-list">
-      @for (chunk of results(); track chunk.id) {
-        <article class="result-item">
-          <div class="result-meta">
-            <strong>{{ chunk.fileName }}</strong>
-            <span>Chunk #{{ chunk.chunkIndex }}</span>
-            @if (chunk.pageNumber != null) {
-              <span>Page {{ chunk.pageNumber }}</span>
-            }
-            <span class="distance">
-              Cosine distance: {{ chunk.distance | number: '1.4-4' }}
-            </span>
-          </div>
-          <p class="result-content">{{ chunk.content }}</p>
-        </article>
-      }
-    </div>
-  }
+  <div class="results-list">
+    @for (chunk of results(); track chunk.id) {
+      <article class="result-item">
+        <div class="result-meta">
+          <strong>{{ chunk.fileName }}</strong>
+          <span>Chunk #{{ chunk.chunkIndex }}</span>
+          @if (chunk.pageNumber != null) {
+            <span>Page {{ chunk.pageNumber }}</span>
+          }
+          <span class="distance">
+            Cosine distance: {{ describeDistance(chunk.cosineDistance) }}
+          </span>
+        </div>
+        <p class="result-content">{{ chunk.content }}</p>
+      </article>
+    }
+  </div>
+}
 </section>
