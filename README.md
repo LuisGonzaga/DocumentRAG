@@ -41,10 +41,10 @@ flowchart LR
 - **File storage (local dev):** Both `DocumentRAG.Api` and `DocumentRAG.Worker` use `LocalFileStorageService` with a shared `Storage:LocalPath` ("LocalPath": "C:\\Users\\[username]\\source\\repos\\DocumentRAG\\.data\\storage") on the local machine so uploaded files remain accessible to the background worker.
 
 ## Backend
-[DocumentRAG.Back](src\Backend\README.md)
+[DocumentRAG.Back](src\Backend\README.md) The backend is built in C# on .NET 11 using Entity Framework Core with PostgreSQL for persistence and RabbitMQ to coordinate asynchronous document processing. Local Ollama models handle embeddings and response generation behind the API so document ingestion and retrieval run without external cloud dependencies.
 
 ## Frontend
-[DocumentRAG.UI](src\Frontend\README.md)
+[DocumentRAG.UI](src\Frontend\README.md) The frontend is a zoneless Angular application built with standalone components, Signals, FormsModule, HttpClient, and SCSS for a clean showcase interface. It uses a dual-tabbed Questions and Sources layout with a side-panel preview to display conversation turns, inspect documents, and upload files against the API.
 
 ### Prerequisites
 
