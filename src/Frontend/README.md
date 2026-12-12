@@ -1,18 +1,18 @@
 # DocumentRAG UI
 
-Angular frontend for **DocumentRAG**. It provides document upload, document management, and semantic search connected to the DocumentRAG backend API.
+Angular frontend for DocumentRAG. It provides document upload, document management, and semantic search connected to the DocumentRAG backend API.
 
 ## Tech Stack
 
 - Angular with standalone components and signals
 - Zoneless change detection (`provideZonelessChangeDetection()`)
 - HTTP client (`provideHttpClient()`)
-- SCSS styling
-- TypeScript `~6.0.0`
+- SCSS styling (responsive wide-screen slate-grey theme)
+- TypeScript ~6.0.0
 
 ## Project Structure
 
-## Frontend Structure
+### Frontend Structure
 
 ```text
 Frontend/
@@ -35,93 +35,90 @@ Frontend/
     ├── README.md
     ├── tsconfig.json              # TypeScript configuration
     └── vitest.config.mts          # Vitest + Browser Mode configuration
+
 ```
 
 ## Data Models & UI Behavior
 
-Document Status Mapping (DocumentListComponent): Maps numeric or string backend status values (0 = Uploaded, 1 = Extracting, 2 = Chunking, 3 = Embedding, 4 = Indexed, 5 = Failed) to readable labels via getStatusLabel(...), with status typed on DocumentItem in src/app/models/document-rag.models.ts.
+- **Document Status Mapping (`DocumentListComponent`):** Maps numeric or string backend status values (`0` = Uploaded, `1` = Extracting, `2` = Chunking, `3` = Embedding, `4` = Indexed, `5` = Failed) to readable labels via `getStatusLabel(...)`, with status typed on `DocumentItem` in `src/app/models/document-rag.models.ts`.
+- **Semantic Search & Chunk Presentation (`SemanticSearchComponent` / Questions Tab):**
+- Uses `SearchResultChunk` fields (`chunkId`, `documentId`, `fileName`, `pageNumber`, `chunkIndex`, `content`, `cosineDistance`, `similarityScore`) and formats `cosineDistance` into a match description in the UI.
+- Renders each matched passage in a side-by-side row: a left content block (80%+ width) featuring a **bolded** document title (`formatDocTitle`) above full-width reflowed quote text (`formatChunkContent`), paired with a clickable source reference button on the right.
+- Clicking a source reference navigates directly to the **Sources** tab (`openSourceFromChunk`) and selects the corresponding document when loaded.
+- Displays `(p. X)` page indicators strictly for `.pdf` files so plain-text files (such as `.txt` or `.md`) do not show misleading page numbers.
 
-Semantic Search Results (SemanticSearchComponent): Uses SearchResultChunk fields (chunkId, documentId, fileName, pageNumber, chunkIndex, content, cosineDistance, similarityScore) and formats cosineDistance into a match description in the UI.
+- **Layout & Theme:** Left-aligned wide-screen layout covering 85%+ of the viewport with generous spacing around answers and the question prompt, styled in a low-glare slate-grey palette (`#1e232a` canvas).
 
 ## Configuration
 
-Set the backend API URL in src/app/environments/environment.ts and src/app/environments/environment.development.ts:
+Set the backend API URL in `src/app/environments/environment.ts` and `src/app/environments/environment.development.ts`:
 
-```text
-TypeScript
+```typescript
 export const environment = {
   production: false,
-  apiBaseUrl: 'http://localhost:5217',
+  apiBaseUrl: "http://localhost:5217",
 };
 ```
 
-In angular.json, keep polyfills set to [] for zoneless mode and point fileReplacements to src/app/environments/....
+In `angular.json`, keep `polyfills` set to `[]` for zoneless mode and point `fileReplacements` to `src/app/environments/...`.
 
 ## Setup
 
-Start the DocumentRAG backend API on http://localhost:5217, then install frontend packages from src/Frontend/document-rag-ui:
+Start the DocumentRAG backend API on `http://localhost:5217`, then install frontend packages from `src/Frontend/document-rag-ui`:
 
-PowerShell
-
-```text
+```powershell
 npm install
+
 ```
 
 ## Commands
 
-Start the dev server at http://localhost:4200:
+Start the dev server at `http://localhost:4200`:
 
-PowerShell
-
-```text
+```powershell
 npx ng serve
+
 ```
 
 Build for production:
 
-PowerShell
-
-```text
+```powershell
 npx ng build
+
 ```
 
 Run tests:
 
-PowerShell
-
-```text
+```powershell
 npx ng test
+
 ```
 
-# DocumentRAG Frontend (`document-rag-ui`)
+## DocumentRAG Frontend (`document-rag-ui`)
 
-Angular frontend for **DocumentRAG**, built with standalone components, signals, and zoneless change detection (`provideZonelessChangeDetection()`).
+Angular frontend for DocumentRAG, built with standalone components, signals, and zoneless change detection (`provideZonelessChangeDetection()`).
 
-## Features
+### Features
 
-- **Document List (`DocumentListComponent`)**: Loads documents from `DocumentRagApiService` and maps processing status values (`Uploaded`, `Extracting`, `Chunking`, `Embedding`, `Indexed`, `Failed`, or `Unknown` for unrecognized/null/undefined values) alongside chunk counts.
-- **Semantic Search (`SemanticSearchComponent`)**: Handles query input (`onQueryInput`) and search submission (`runSearch`), displaying matching document chunks (`documentId`, `fileName`, `pageNumber`, `chunkIndex`, `content`, `cosineDistance`, and `similarityScore`) and error states.
-- **API Client (`DocumentRagApiService`)**: Communicates with the backend API using `HttpClient` and typed models (`DocumentItem`, `SearchResultChunk`).
+- **Questions & Semantic Search (`Questions` Tab / `SemanticSearchComponent`):** Handles query input (`onQueryInput`) and search submission (`runSearch`), displaying matching document chunks (`documentId`, `fileName`, `pageNumber`, `chunkIndex`, `content`, `cosineDistance`, and `similarityScore`) with bold document titles, reflowed full-width passages, interactive links to the Sources tab, and error states.
+- **Document List (`Sources` Tab / `DocumentListComponent`):** Loads documents from `DocumentRagApiService` and maps processing status values (`Uploaded`, `Extracting`, `Chunking`, `Embedding`, `Indexed`, `Failed`, or `Unknown` for unrecognized/null/undefined values) alongside chunk counts.
+- **API Client (`DocumentRagApiService`):** Communicates with the backend API using `HttpClient` and typed models (`DocumentItem`, `SearchResultChunk`).
 
-## Running Unit Tests
+### Running Unit Tests
 
-Tests run with Angular's unit-test runner and **Vitest**:
+Tests run with Angular's unit-test runner and Vitest:
 
-![Console Tests](images/screenshot3.png)
-From the Console
+- From the Console
+- Using `vitest` from Vite
 
-![Vitest Tests](images/1.png)
-Using vitest from Vite
+### Troubleshooting
 
-## Troubleshooting
+- **Compiler Error on startup:** Keep `typescript` at `~6.0.0`. TypeScript 7.x is not compatible with the Angular compiler.
+- **Stale `zone.js` or Vite cache:** Delete `.angular` and run `npx ng serve` again:
 
-Compiler Error on startup: Keep typescript at ~6.0.0. TypeScript 7.x is not compatible with the Angular compiler.
-
-Stale zone.js or Vite cache: Delete .angular and run npx ng serve again:
-
-PowerShell
-
-```text
+```powershell
 Remove-Item -Recurse -Force .\.angular -ErrorAction SilentlyContinue
 npx ng serve
+
+
 ```
