@@ -1,42 +1,485 @@
-:host {
-  display: block;
-  min-height: 100dvh;
-  background: #f5f7fb;
-  color: #18202c;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
+@use 'sass:color';
 
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 3rem;
+// Softer Slate-Grey Palette (Lighter, low-glare, WCAG AA+ contrast)
+$bg-canvas: #1e232a;
+$surface-primary: #262c35;
+$surface-elevated: #303742;
+$surface-hover: #38414e;
+
+$border-subtle: #373f4b;
+$border-strong: #4a5565;
+
+$text-primary: #f4f6f8;
+$text-secondary: #c2c9d2;
+$text-muted: #949eab;
+
+$accent-grey: #eef1f5;
+$accent-grey-text: #1a1f26;
+
+.app-container {
+  height: 100vh;
+  min-height: 85vh;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  background: $bg-canvas;
+  color: $text-primary;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.header {
+// Header
+.app-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.5rem;
+  background: $surface-primary;
+  border-bottom: 1px solid $border-subtle;
 
-  h1 {
+  .logo {
     margin: 0;
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: $text-primary;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.4rem;
   }
 }
 
-.panel {
-  background: #ffffff;
-  border: 1px solid #dfe5ee;
-  border-radius: 10px;
-  padding: 1.25rem 1.5rem;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+// Tabs
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: $surface-primary;
+  border-bottom: 1px solid $border-subtle;
+  padding: 0 1.5rem;
+
+  .tab {
+    padding: 0.85rem 1.25rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: $text-muted;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      color: $text-secondary;
+    }
+
+    &.active {
+      color: $text-primary;
+      border-bottom-color: $text-primary;
+      font-weight: 600;
+    }
+  }
+}
+
+// Tab content
+.tab-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+// ========== QUESTIONS TAB ==========
+.questions-tab {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 96vw;
+  min-width: 85vw;
+  max-width: none;
+  min-height: 85%;
+  margin: 0;
+  padding: 1.5rem 2rem 1.5rem 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding-right: 0.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.message {
+  display: flex;
+  width: 100%;
+
+  &.user {
+    justify-content: flex-start;
+
+    .bubble {
+      width: 100%;
+      max-width: 100%;
+      margin-left: 0;
+      background: $surface-hover;
+      color: $text-primary;
+      border: 1px solid $border-strong;
+      border-bottom-left-radius: 4px;
+    }
+  }
+
+  &.assistant {
+    justify-content: flex-start;
+    margin-bottom: 1.35rem;
+
+    .bubble {
+      width: 100%;
+      max-width: 100%;
+      padding: 1.15rem 1.35rem 1.45rem;
+      background: $surface-primary;
+      color: $text-primary;
+      border: 1px solid $border-subtle;
+      border-bottom-left-radius: 4px;
+    }
+  }
+
+  .bubble {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    line-height: 1.65;
+    font-size: 1.05rem;
+    white-space: normal;
+  }
+
+  .citations {
+    margin-top: 0.85rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid $border-subtle;
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+
+    .citation {
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: $surface-elevated;
+      color: $text-secondary;
+      border: 1px solid $border-subtle;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+
+      &:hover {
+        background: $surface-hover;
+        color: $text-primary;
+      }
+    }
+  }
+}
+
+.chunk-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  width: 100%;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  &:first-child {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+.chunk-body {
+  flex: 1 1 82%;
+  min-width: 80%;
+  max-width: 100%;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.chunk-title {
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 400; // keeps normal text regular; only <strong> is bold
+  color: $text-primary;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.chunk-quote {
+  width: 100%;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: $text-primary;
+  white-space: normal;
+  line-height: 1.65;
+}
+
+.chunk-ref {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin-top: 0;
+  padding: 0.5rem 0.85rem;
+  border-radius: 6px;
+  background: $surface-elevated;
+  border: 1px solid $border-strong;
+  color: $text-primary;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: $surface-hover;
+    border-color: $text-secondary;
+    color: $accent-grey;
+  }
+}
+
+.input-area {
+  display: flex;
+  gap: 0.9rem;
+  align-items: stretch;
+  margin-top: 0.75rem;
+  padding: 1.35rem 0 0.35rem;
+  border-top: 1px solid $border-subtle;
+
+  textarea {
+    flex: 1;
+    min-height: 4.5rem;
+    background: $surface-primary;
+    border: 1px solid $border-strong;
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    color: $text-primary;
+    font-family: inherit;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:focus {
+      border-color: $text-secondary;
+      background: $surface-elevated;
+    }
+  }
+
+  .send-btn {
+    background: $accent-grey;
+    color: $accent-grey-text;
+    border: none;
+    border-radius: 10px;
+    padding: 0 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: color.adjust($accent-grey, $lightness: -10%);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ========== SOURCES TAB ==========
+.sources-tab {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.75rem 2rem 1.75rem 1.5rem;
+  width: 96vw;
+  min-width: 85vw;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.sources-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
 
   h2 {
-    margin: 0 0 1rem;
-    font-size: 1.15rem;
+    margin: 0;
+    font-size: 1.25rem;
     font-weight: 600;
+    letter-spacing: -0.01em;
+    color: $text-primary;
+  }
+}
+
+.primary-btn {
+  background: $accent-grey;
+  color: $accent-grey-text;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: color.adjust($accent-grey, $lightness: -10%);
+  }
+}
+
+.sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.source-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: $surface-primary;
+  border: 1px solid $border-subtle;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    background: $surface-elevated;
+    border-color: $border-strong;
+  }
+
+  .source-info {
+    flex: 1;
+    min-width: 0;
+
+    .source-name {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: $text-primary;
+      margin-bottom: 0.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-meta {
+      font-size: 0.84rem;
+      color: $text-secondary;
+    }
+  }
+
+  .source-status {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.28rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid $border-subtle;
+
+    &.ready {
+      background: $surface-elevated;
+      color: $text-primary;
+      border-color: $border-strong;
+    }
+
+    &.processing {
+      background: transparent;
+      color: $text-muted;
+      border-style: dashed;
+    }
+  }
+
+  .source-actions {
+    display: flex;
+    gap: 0.35rem;
+  }
+}
+
+// Shared
+.icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: $text-secondary;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: $surface-elevated;
+    border-color: $border-subtle;
+    color: $text-primary;
+  }
+}
+
+@media (max-width: 720px) {
+  .chat-container,
+  .sources-tab {
+    width: 100%;
+    min-width: 0;
+    padding: 1rem;
+  }
+
+  .message.user .bubble,
+  .message.assistant .bubble {
+    max-width: 100%;
+  }
+
+  .chunk-row {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .chunk-body {
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .chunk-ref {
+    max-width: 100%;
+    align-self: flex-end;
   }
 }

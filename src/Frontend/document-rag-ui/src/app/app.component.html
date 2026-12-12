@@ -1,19 +1,136 @@
-<main class="app-shell">
+<div class="app-container">
+  <!-- Header -->
   <header class="app-header">
-    <div>
-      <h1>DocumentRAG</h1>
-      <p class="subtitle">Document ingestion &amp; semantic vector search</p>
-    </div>
+    <h1 class="logo">DocumentRAG</h1>
   </header>
 
-  <div class="workspace-grid">
-    <aside class="sidebar-stack">
-      <app-document-upload (uploaded)="onDocumentUploaded()" />
-      <app-document-list />
-    </aside>
-
-    <section class="search-panel">
-      <app-semantic-search />
-    </section>
+  <!-- Tabs -->
+  <div class="tabs">
+    <button
+      type="button"
+      class="tab"
+      [class.active]="activeTab === 'questions'"
+      (click)="setTab('questions')"
+    >
+      💬 Questions
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.active]="activeTab === 'sources'"
+      (click)="setTab('sources')"
+    >
+      📚 Sources
+    </button>
   </div>
-</main>
+
+  <!-- Tab Content -->
+  <main class="tab-content">
+    <!-- ==================== QUESTIONS TAB ==================== -->
+    @if (activeTab === 'questions') {
+      <section class="questions-tab">
+        <div class="input-area">
+          <textarea
+            name="TextPlaceholder"
+            id="TextPlaceholder"
+            placeholder="Ask a question about your documents..."
+            rows="1"
+            [(ngModel)]="question"
+            (keydown.enter)="$event.preventDefault(); sendQuestion()"
+          ></textarea>
+          <button
+            type="button"
+            class="send-btn"
+            [disabled]="!question.trim()"
+            (click)="sendQuestion()"
+          >
+            Send
+          </button>
+        </div>
+      </section>
+    } @else {
+      <!-- ==================== SOURCES TAB ==================== -->
+      <section class="sources-tab">
+        <div class="sources-header">
+          <h2>Documents</h2>
+          <input
+            #fileInput
+            type="file"
+            accept=".pdf,.txt,.md,.docx"
+            hidden
+            (change)="onFileSelected($event)"
+          />
+          <button
+            type="button"
+            class="primary-btn"
+            [disabled]="uploading()"
+            (click)="fileInput.click()"
+          >
+            {{ uploading() ? 'Uploading...' : '+ Upload Document' }}
+          </button>
+        </div>
+
+        <div class="sources-layout" [class.has-preview]="!!selectedDocument()">
+          <div class="sources-list">
+            @for (doc of documents(); track doc.id) {
+              <div
+                class="source-card"
+                [class.selected]="selectedDocument()?.id === doc.id"
+                (click)="selectDocument(doc)"
+              >
+                <div class="source-info">
+                  <div class="source-name">{{ doc.fileName }}</div>
+                  <div class="source-meta">{{ doc.chunkCount }} chunks</div>
+                </div>
+                <div
+                  class="source-status"
+                  [class.ready]="isReady(doc.status)"
+                  [class.processing]="!isReady(doc.status)"
+                >
+                  {{ isReady(doc.status) ? 'Ready' : 'Processing' }}
+                </div>
+                <div class="source-actions">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    aria-label="Inspect"
+                    (click)="$event.stopPropagation(); selectDocument(doc)"
+                  >
+                    👁️
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (selectedDocument(); as activeDoc) {
+            <aside class="source-preview" aria-label="Original document text">
+              <div class="preview-header">
+                <div class="preview-title">
+                  <h3>{{ activeDoc.fileName }}</h3>
+                  <span class="preview-meta">{{ activeDoc.chunkCount }} chunks</span>
+                </div>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  aria-label="Close preview"
+                  (click)="closePreview()"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div class="preview-body">
+                @if (loadingText()) {
+                  <div class="preview-status">Loading original text...</div>
+                } @else {
+                  <pre class="original-text">{{ documentText() }}</pre>
+                }
+              </div>
+            </aside>
+          }
+        </div>
+      </section>
+    }
+  </main>
+</div>

@@ -1,23 +1,256 @@
-import { Component, viewChild } from '@angular/core';
-import { DocumentUploadComponent } from './components/document-upload/document-upload.component';
-import { DocumentListComponent } from './components/document-list/document-list.component';
-import { SemanticSearchComponent } from './components/semantic-search/semantic-search.component';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { DocumentRagApiService } from './services/document-rag-api.service';
+import { DocumentItem } from './models/document-rag.models';
+
+export type TabKey = 'questions' | 'sources';
+
+export interface SearchChunkResult {
+  chunkId: string;
+  documentId: string;
+  fileName: string;
+  pageNumber?: number;
+  chunkIndex?: number;
+  content: string;
+  cosineDistance?: number;
+  similarityScore?: number;
+}
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+  citations?: string[];
+  chunks?: SearchChunkResult[];
+}
+
+export interface SearchChunkResult {
+  chunkId: string;
+  documentId: string;
+  fileName: string;
+  pageNumber?: number;
+  chunkIndex?: number;
+  content: string;
+  cosineDistance?: number;
+  similarityScore?: number;
+}
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    DocumentUploadComponent,
-    DocumentListComponent,
-    SemanticSearchComponent,
-  ],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
+  imports: [FormsModule],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
-export class AppComponent {
-  private readonly documentList = viewChild(DocumentListComponent);
+export class App {
+  private readonly api = inject(DocumentRagApiService);
 
-  onDocumentUploaded(): void {
-    this.documentList()?.refresh();
+  activeTab: TabKey = 'questions';
+  question = '';
+
+  readonly messages = signal<ChatTurn[]>([
+    // {
+    // role: 'user',
+    // text: 'What is the refund policy?',
+    // },
+    // {
+    // role: 'assistant',
+    // text: 'According to the documents, the refund policy allows returns within 30 days...',
+    // citations: ['Source 1', 'Source 3'],
+    // },
+  ]);
+
+  readonly documents = signal<DocumentItem[]>([]);
+  readonly loading = signal(false);
+  readonly uploading = signal(false);
+
+  readonly selectedDocument = signal<DocumentItem | null>(null);
+  readonly documentText = signal<string>('');
+  readonly loadingText = signal(false);
+  readonly searching = signal(false);
+
+  constructor() {
+    this.loadDocuments();
+  }
+
+  setTab(tab: TabKey): void {
+    this.activeTab = tab;
+    if (tab === 'sources') {
+      this.loadDocuments();
+    } else {
+      this.closePreview();
+    }
+  }
+
+  sendQuestion(): void {
+    const trimmed = this.question.trim();
+    if (!trimmed || this.searching()) {
+      return;
+    }
+
+    this.messages.update((current: ChatTurn[]) => [...current, { role: 'user', text: trimmed }]);
+    this.question = '';
+    this.searching.set(true);
+
+    this.api.search({ query: trimmed, topK: 5 }).subscribe({
+      next: (response: unknown) => {
+        const chunks: SearchChunkResult[] = this.normalizeSearchChunks(response);
+
+        if (chunks.length === 0) {
+          this.messages.update((current: ChatTurn[]) => [
+            ...current,
+            { role: 'assistant', text: 'No matching passages found in the indexed documents.' },
+          ]);
+          this.searching.set(false);
+          return;
+        }
+
+        const text = chunks.map((c) => c.content.trim()).join('\n\n');
+        const citations: string[] = Array.from(
+          new Set(
+            chunks.map((c) => (c.pageNumber ? `${c.fileName} (p. ${c.pageNumber})` : c.fileName)),
+          ),
+        );
+
+        this.messages.update((current: ChatTurn[]) => [
+          ...current,
+          { role: 'assistant', text, citations, chunks },
+        ]);
+        this.searching.set(false);
+      },
+      error: () => {
+        this.messages.update((current: ChatTurn[]) => [
+          ...current,
+          {
+            role: 'assistant',
+            text: 'Could not reach the search endpoint. Verify the backend is running.',
+          },
+        ]);
+        this.searching.set(false);
+      },
+    });
+  }
+
+  private normalizeSearchChunks(response: unknown): SearchChunkResult[] {
+    if (!Array.isArray(response) || response.length === 0) {
+      return [];
+    }
+
+    const chunks = response as SearchChunkResult[];
+    const meaningful = chunks.filter((c) => c.content && c.content.trim().length > 2);
+    return meaningful.length > 0 ? meaningful : chunks;
+  }
+
+  private formatSearchResponse(response: unknown): { text: string; citations?: string[] } {
+    if (!Array.isArray(response) || response.length === 0) {
+      return { text: 'No matching passages found in the indexed documents.' };
+    }
+
+    const chunks = response as SearchChunkResult[];
+
+    // Drop single-character or ultra-short noise chunks if longer passages exist
+    const meaningful = chunks.filter((c) => c.content && c.content.trim().length > 2);
+    const items = meaningful.length > 0 ? meaningful : chunks;
+
+    const text = items.map((chunk) => chunk.content.trim()).join('\n\n---\n\n');
+
+    const citations = Array.from(
+      new Set(
+        items.map((chunk) =>
+          chunk.pageNumber ? `${chunk.fileName} (p. ${chunk.pageNumber})` : chunk.fileName,
+        ),
+      ),
+    );
+
+    return { text, citations };
+  }
+
+  loadDocuments(): void {
+    this.loading.set(true);
+    this.api.getDocuments().subscribe({
+      next: (docs) => {
+        this.documents.set(docs);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+      },
+    });
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || this.uploading()) {
+      return;
+    }
+
+    this.uploading.set(true);
+    this.api.uploadDocument(file).subscribe({
+      next: () => {
+        input.value = '';
+        this.uploading.set(false);
+        this.loadDocuments();
+      },
+      error: () => {
+        input.value = '';
+        this.uploading.set(false);
+      },
+    });
+  }
+
+  selectDocument(doc: DocumentItem): void {
+    this.selectedDocument.set(doc);
+    this.loadingText.set(false);
+
+    const record = doc as DocumentItem & {
+      content?: string;
+      text?: string;
+      originalText?: string;
+      extractedText?: string;
+    };
+
+    const rawText = record.originalText ?? record.extractedText ?? record.content ?? record.text;
+
+    this.documentText.set(
+      rawText && rawText.trim().length > 0
+        ? rawText
+        : `No raw text field returned on "${doc.fileName}".`,
+    );
+  }
+
+  closePreview(): void {
+    this.selectedDocument.set(null);
+    this.documentText.set('');
+    this.loadingText.set(false);
+  }
+
+  isReady(status: unknown): boolean {
+    return status === 4 || status === '4' || status === 'Indexed';
+  }
+
+  formatDocTitle(fileName: string): string {
+    return fileName
+      .replace(/\.(pdf|txt|md)$/i, '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  openSourceFromChunk(chunk: SearchChunkResult): void {
+    this.setTab('sources');
+    const match = this.documents().find(
+      (d) => d.id === chunk.documentId || d.fileName === chunk.fileName,
+    );
+    if (match) {
+      this.selectDocument(match);
+    }
+  }
+
+  formatChunkContent(content: string): string {
+    return content
+      .replace(/\r\n/g, '\n')
+      .replace(/([^\n])\n(?!\n)/g, '$1 ')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
   }
 }
