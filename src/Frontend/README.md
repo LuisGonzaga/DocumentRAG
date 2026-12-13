@@ -12,6 +12,8 @@ Angular frontend for DocumentRAG. It provides document upload, document manageme
 
 ## Project Structure
 
+![Project Structure](./images/9.png)
+
 ### Frontend Structure
 
 ```text
@@ -119,6 +121,4 @@ Tests run with Angular's unit-test runner and Vitest:
 ```powershell
 Remove-Item -Recurse -Force .\.angular -ErrorAction SilentlyContinue
 npx ng serve
-
-
 ```

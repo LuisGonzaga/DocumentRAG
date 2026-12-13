@@ -17,6 +17,7 @@
   flex-wrap: wrap;
   gap: 0.65rem;
   align-items: center;
+  width: 96%;
 }
 
 .query-input {
@@ -105,4 +106,27 @@
   margin: 0;
   color: #cf222e;
   font-size: 0.9rem;
+}
+
+.chunk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.chunk-title {
+  font-weight: 700;
+}
+
+.chunk-scores {
+  color: #1d4ed8; // dark blue; use #2563eb if you need higher contrast on the #1e232a slate background
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-sep {
+  margin: 0 0.25rem;
 }

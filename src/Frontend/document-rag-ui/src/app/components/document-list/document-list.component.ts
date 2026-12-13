@@ -28,6 +28,8 @@ export class DocumentListComponent implements OnInit {
   readonly documents = signal<DocumentItem[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly allowedFileTypes = ['PDF', 'TXT', 'MD', 'DOCX'];
+  readonly allowedFileTypesHint = `Allowed file types: ${this.allowedFileTypes.join(', ')}`;
 
   ngOnInit(): void {
     this.refresh();
@@ -52,6 +54,11 @@ export class DocumentListComponent implements OnInit {
           this.error.set(err?.error?.message ?? 'Failed to load documents.');
         },
       });
+  }
+
+  getFileTypeBadge(fileName?: string | null): string {
+    const ext = fileName?.split('.').pop()?.trim().toUpperCase();
+    return ext && this.allowedFileTypes.includes(ext) ? ext : 'FILE';
   }
 
   protected getStatusLabel(status: DocumentStatusCode): string {

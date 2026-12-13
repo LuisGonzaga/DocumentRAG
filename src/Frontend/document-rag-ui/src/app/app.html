@@ -2,31 +2,28 @@
   <!-- Header -->
   <header class="app-header">
     <h1 class="logo">DocumentRAG</h1>
-    <!-- <div class="header-actions">
-      <button type="button" class="icon-btn" aria-label="Theme">🌙</button>
-      <button type="button" class="icon-btn" aria-label="Account">👤</button>
-    </div> -->
+    <div class="header-actions">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="activeTab === 'questions'"
+        (click)="setTab('questions')"
+      >
+        💬 Questions
+      </button>
+      <button
+        type="button"
+        class="tab"
+        [class.active]="activeTab === 'sources'"
+        (click)="setTab('sources')"
+      >
+        📚 Sources
+      </button>
+    </div>
   </header>
 
   <!-- Tabs -->
-  <div class="tabs">
-    <button
-      type="button"
-      class="tab"
-      [class.active]="activeTab === 'questions'"
-      (click)="setTab('questions')"
-    >
-      💬 Questions
-    </button>
-    <button
-      type="button"
-      class="tab"
-      [class.active]="activeTab === 'sources'"
-      (click)="setTab('sources')"
-    >
-      📚 Sources
-    </button>
-  </div>
+  <div class="tabs"></div>
 
   <!-- Tab Content -->
   <main class="tab-content">
@@ -150,6 +147,27 @@
                   <h3>{{ activeDoc.fileName }}</h3>
                   <span class="preview-meta">{{ activeDoc.chunkCount }} chunks</span>
                 </div>
+                <span
+                  class="allowed-types-icon"
+                  [attr.title]="allowedFileTypesHint"
+                  [attr.aria-label]="allowedFileTypesHint"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  <span class="allowed-types-text">{{
+                    getFileTypeBadge(previewDoc()?.fileName)
+                  }}</span>
+                </span>
                 <button
                   type="button"
                   class="icon-btn"

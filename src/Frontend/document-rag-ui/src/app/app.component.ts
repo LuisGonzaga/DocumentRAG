@@ -23,17 +23,6 @@ export interface ChatTurn {
   chunks?: SearchChunkResult[];
 }
 
-export interface SearchChunkResult {
-  chunkId: string;
-  documentId: string;
-  fileName: string;
-  pageNumber?: number;
-  chunkIndex?: number;
-  content: string;
-  cosineDistance?: number;
-  similarityScore?: number;
-}
-
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -64,9 +53,12 @@ export class App {
   readonly uploading = signal(false);
 
   readonly selectedDocument = signal<DocumentItem | null>(null);
+  readonly previewDoc = this.selectedDocument;
   readonly documentText = signal<string>('');
   readonly loadingText = signal(false);
   readonly searching = signal(false);
+  readonly allowedFileTypes = ['PDF', 'TXT', 'MD', 'DOCX'];
+  readonly allowedFileTypesHint = `Allowed file types: ${this.allowedFileTypes.join(', ')}`;
 
   constructor() {
     this.loadDocuments();
@@ -128,6 +120,11 @@ export class App {
         this.searching.set(false);
       },
     });
+  }
+
+  getFileTypeBadge(fileName?: string | null): string {
+    const ext = fileName?.split('.').pop()?.trim().toUpperCase();
+    return ext && this.allowedFileTypes.includes(ext) ? ext : 'FILE';
   }
 
   private normalizeSearchChunks(response: unknown): SearchChunkResult[] {

@@ -24,11 +24,7 @@
       />
     </label>
 
-    <button
-      type="submit"
-      class="search-btn"
-      [disabled]="!query().trim() || searching()"
-    >
+    <button type="submit" class="search-btn" [disabled]="!query().trim() || searching()">
       {{ searching() ? 'Searching...' : 'Search' }}
     </button>
   </form>
@@ -42,22 +38,47 @@
   }
 
   @if (results().length > 0) {
-  <div class="results-list">
-    @for (chunk of results(); track chunk.id) {
-      <article class="result-item">
-        <div class="result-meta">
-          <strong>{{ chunk.fileName }}</strong>
-          <span>Chunk #{{ chunk.chunkIndex }}</span>
-          @if (chunk.pageNumber != null) {
-            <span>Page {{ chunk.pageNumber }}</span>
-          }
-          <span class="distance">
-            Cosine distance: {{ describeDistance(chunk.cosineDistance) }}
-          </span>
-        </div>
-        <p class="result-content">{{ chunk.content }}</p>
-      </article>
-    }
-  </div>
-}
+    <div class="results-list">
+      @for (chunk of results(); track chunk.id) {
+        <article class="result-item">
+          <div class="result-meta">
+            <strong>{{ chunk.fileName }}</strong>
+            <span>Chunk #{{ chunk.chunkIndex }}</span>
+            @if (chunk.pageNumber != null) {
+              <span>Page {{ chunk.pageNumber }}</span>
+            }
+            <span class="distance">
+              Cosine distance: {{ describeDistance(chunk.cosineDistance) }}
+            </span>
+
+            @if (
+              formatScoreValue(chunk.cosineDistance) !== null ||
+              formatSimilarityPercent(chunk.similarityScore) !== null
+            ) {
+              <span class="chunk-scores">
+                @if (formatScoreValue(chunk.cosineDistance) !== null) {
+                  <span>cosineDistance: {{ formatScoreValue(chunk.cosineDistance) }}</span>
+                }
+                @if (
+                  formatScoreValue(chunk.cosineDistance) !== null &&
+                  formatSimilarityPercent(chunk.similarityScore) !== null
+                ) {
+                  <span class="score-sep">·</span>
+                }
+                @if (formatSimilarityPercent(chunk.similarityScore) !== null) {
+                  <span>similarityScore: {{ formatSimilarityPercent(chunk.similarityScore) }}</span>
+                }
+              </span>
+            }
+          </div>
+
+          <div class="chunk-header">
+            <strong class="chunk-title">{{ formatDocTitle(chunk.fileName) }}</strong>
+          </div>
+
+          <p class="result-content">{{ chunk.content }}</p>
+        </article>
+      }
+    </div>
+  }
 </section>

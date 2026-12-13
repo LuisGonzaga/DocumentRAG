@@ -1,12 +1,7 @@
 <section class="doc-list-card">
   <div class="header-row">
     <h2>Documents</h2>
-    <button
-      type="button"
-      class="refresh-btn"
-      (click)="refresh()"
-      [disabled]="loading()"
-    >
+    <button type="button" class="refresh-btn" (click)="refresh()" [disabled]="loading()">
       {{ loading() ? 'Refreshing...' : 'Refresh' }}
     </button>
   </div>
@@ -41,9 +36,22 @@
                 }
               </td>
               <td>
-                <span class="badge" [attr.data-status]="doc.status">
-                  {{ getStatusLabel(doc.status) }}
-                </span>
+                <div class="preview-header-actions">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+
+                  <button type="button" aria-label="Close preview" class="icon-btn">✕</button>
+                </div>
               </td>
               <td>{{ doc.chunkCount }}</td>
               <td>{{ doc.fileSizeBytes / 1024 | number: '1.0-1' }}</td>

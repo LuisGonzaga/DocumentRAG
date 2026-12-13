@@ -65,6 +65,27 @@ export class SemanticSearchComponent {
         },
       });
   }
+
+  formatScoreValue(value?: number | null, digits = 4): string | null {
+    return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : null;
+  }
+
+  formatSimilarityPercent(score?: number | null): string | null {
+    if (typeof score !== 'number' || !Number.isFinite(score)) {
+      return null;
+    }
+    const pct = score <= 1 ? score * 100 : score;
+    return `${pct.toFixed(1)}%`;
+  }
+  formatDocTitle(fileName?: string | null): string {
+    if (!fileName) {
+      return 'Untitled Document';
+    }
+    return fileName
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[_-]+/g, ' ')
+      .trim();
+  }
   protected describeDistance(distance: number | null | undefined): string {
     if (distance === null || distance === undefined || Number.isNaN(distance)) {
       return 'Distance unavailable';
