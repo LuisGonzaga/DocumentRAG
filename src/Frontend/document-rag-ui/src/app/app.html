@@ -41,34 +41,62 @@
                 <div class="bubble">
                   @if (msg.chunks?.length) {
                     <div class="chunk-list">
-                      @for (chunk of msg.chunks; track chunk.chunkId) {
+                      @for (chunk of msg.chunks; track chunk.chunkId || $index) {
                         <div class="chunk-row">
                           <div class="chunk-body">
                             <div class="chunk-title">
                               <strong>{{ formatDocTitle(chunk.fileName) }}</strong>
+                              @if (chunk.cosineDistance != null || chunk.similarityScore != null) {
+                                <span class="chunk-scores">
+                                  @if (chunk.cosineDistance != null) {
+                                    <span
+                                      >cosineDistance:
+                                      {{ chunk.cosineDistance | number: '1.4-4' }}</span
+                                    >
+                                  }
+                                  @if (
+                                    chunk.cosineDistance != null && chunk.similarityScore != null
+                                  ) {
+                                    <span class="score-sep">·</span>
+                                  }
+                                  @if (chunk.similarityScore != null) {
+                                    <span
+                                      >similarityScore:
+                                      {{ chunk.similarityScore | number: '1.4-4' }} ({{
+                                        chunk.similarityScore * 100 | number: '1.1-1'
+                                      }}%)</span
+                                    >
+                                  }
+                                </span>
+                              }
                             </div>
                             <blockquote class="chunk-quote">
                               {{ formatChunkContent(chunk.content) }}
                             </blockquote>
                           </div>
-                          <button
-                            type="button"
-                            class="chunk-ref"
-                            title="Open in Sources tab"
-                            (click)="openSourceFromChunk(chunk)"
-                          >
-                            {{ chunk.fileName }}
-                            @if (
-                              chunk.pageNumber && chunk.fileName.toLowerCase().endsWith('.pdf')
-                            ) {
-                              (p. {{ chunk.pageNumber }})
-                            }
-                          </button>
+                          <div class="chunk-ref-group">
+                            <button
+                              type="button"
+                              title="Open in Sources tab"
+                              class="chunk-ref"
+                              (click)="openSourceFromChunk(chunk)"
+                            >
+                              {{ chunk.fileName }}
+                              @if (chunk.pageNumber != null) {
+                                (p. {{ chunk.pageNumber }})
+                              }
+                            </button>
+                          </div>
                         </div>
                       }
                     </div>
                   } @else {
-                    <p class="plain-text">{{ msg.text }}</p>
+                    <p class="plain-text">
+                      @if (msg.role === 'user' && msg.timestamp) {
+                        <span class="msg-timestamp">[{{ msg.timestamp }}]</span>
+                      }
+                      {{ msg.text }}
+                    </p>
                   }
                 </div>
               </div>

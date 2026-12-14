@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-// import { DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { finalize } from 'rxjs';
 import { SearchResultChunk } from '../../models/document-rag.models';
 import { DocumentRagApiService } from '../../services/document-rag-api.service';
@@ -16,7 +16,7 @@ const STATUS_LABELS: Record<number, string> = {
 @Component({
   selector: 'app-semantic-search',
   standalone: true,
-  imports: [],
+  imports: [DecimalPipe],
   templateUrl: './semantic-search.component.html',
   styleUrl: './semantic-search.component.scss',
 })
@@ -77,6 +77,7 @@ export class SemanticSearchComponent {
     const pct = score <= 1 ? score * 100 : score;
     return `${pct.toFixed(1)}%`;
   }
+
   formatDocTitle(fileName?: string | null): string {
     if (!fileName) {
       return 'Untitled Document';
@@ -86,6 +87,7 @@ export class SemanticSearchComponent {
       .replace(/[_-]+/g, ' ')
       .trim();
   }
+
   protected describeDistance(distance: number | null | undefined): string {
     if (distance === null || distance === undefined || Number.isNaN(distance)) {
       return 'Distance unavailable';

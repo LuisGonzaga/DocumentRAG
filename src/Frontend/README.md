@@ -14,6 +14,8 @@ Angular frontend for DocumentRAG. It provides document upload, document manageme
 
 ![Project Structure](./images/9.png)
 
+![Project Structure](./images/3.png)
+
 ### Frontend Structure
 
 ```text

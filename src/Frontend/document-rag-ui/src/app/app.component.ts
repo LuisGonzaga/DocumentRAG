@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DocumentRagApiService } from './services/document-rag-api.service';
 import { DocumentItem } from './models/document-rag.models';
+import { DecimalPipe } from '@angular/common';
 
 export type TabKey = 'questions' | 'sources';
 
@@ -19,6 +20,7 @@ export interface SearchChunkResult {
 export interface ChatTurn {
   role: 'user' | 'assistant';
   text: string;
+  timestamp?: string;
   citations?: string[];
   chunks?: SearchChunkResult[];
 }
@@ -26,7 +28,7 @@ export interface ChatTurn {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, DecimalPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -40,6 +42,7 @@ export class App {
     // {
     // role: 'user',
     // text: 'What is the refund policy?',
+    // timestamp: '14/12/2026, 00:38:00',
     // },
     // {
     // role: 'assistant',
@@ -73,13 +76,29 @@ export class App {
     }
   }
 
+  private formatTimestamp(date: Date = new Date()): string {
+    return date.toLocaleString('pt-PT', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  }
+
   sendQuestion(): void {
     const trimmed = this.question.trim();
     if (!trimmed || this.searching()) {
       return;
     }
 
-    this.messages.update((current: ChatTurn[]) => [...current, { role: 'user', text: trimmed }]);
+    const timestamp = this.formatTimestamp();
+
+    this.messages.update((current: ChatTurn[]) => [
+      ...current,
+      { role: 'user', text: trimmed, timestamp },
+    ]);
     this.question = '';
     this.searching.set(true);
 
